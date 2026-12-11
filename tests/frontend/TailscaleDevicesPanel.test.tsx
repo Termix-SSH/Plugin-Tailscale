@@ -8,6 +8,13 @@ vi.mock("../../src/frontend/tailscale-api", () => ({
   getTailscaleDevices: getTailscaleDevicesMock,
 }));
 
+const usePermissionMock = vi.hoisted(() => vi.fn(() => true));
+
+vi.mock("@termix-ssh/plugin-sdk/frontend", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  usePermission: usePermissionMock,
+}));
+
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useTranslation: () => ({ t: (key: string) => key }),
@@ -17,9 +24,32 @@ import { TailscaleDevicesPanel } from "../../src/frontend/TailscaleDevicesPanel"
 
 beforeEach(() => {
   vi.clearAllMocks();
+  usePermissionMock.mockReturnValue(true);
 });
 
 describe("TailscaleDevicesPanel", () => {
+  it("does not load the tailnet without device list access", async () => {
+    usePermissionMock.mockReturnValue(false);
+    getTailscaleDevicesMock.mockResolvedValue({ devices: [], hasApiKey: true });
+    render(<TailscaleDevicesPanel onConnect={vi.fn()} />);
+
+    expect(screen.getByText("tailscale.devicesUnavailable")).toBeTruthy();
+    expect(getTailscaleDevicesMock).not.toHaveBeenCalled();
+  });
+
+  it("refreshes devices using a named button", async () => {
+    const user = userEvent.setup();
+    getTailscaleDevicesMock.mockResolvedValue({ devices: [], hasApiKey: true });
+    render(<TailscaleDevicesPanel onConnect={vi.fn()} />);
+
+    await screen.findByText("hosts.tailscaleNoDevices");
+    await user.click(
+      screen.getByRole("button", { name: "tailscale.refreshDevices" }),
+    );
+
+    expect(getTailscaleDevicesMock).toHaveBeenCalledTimes(2);
+  });
+
   it("shows the no-api-key message when hasApiKey is false", async () => {
     getTailscaleDevicesMock.mockResolvedValue({
       devices: [],
