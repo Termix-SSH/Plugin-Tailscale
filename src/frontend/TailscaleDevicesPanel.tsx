@@ -123,6 +123,7 @@ export function TailscaleDevicesPanel({
           size="icon"
           className="size-6 text-muted-foreground hover:text-foreground"
           onClick={load}
+          aria-label={t("tailscale.refreshDevices")}
           disabled={loading}
         >
           <RefreshCw className={`size-3 ${loading ? "animate-spin" : ""}`} />

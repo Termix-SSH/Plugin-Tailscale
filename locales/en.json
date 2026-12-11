@@ -95,6 +95,7 @@
   },
   "tailscale": {
     "searchDevices": "Search devices",
+    "refreshDevices": "Refresh devices",
     "noDeviceMatches": "No devices match your search."
   },
   "card": {

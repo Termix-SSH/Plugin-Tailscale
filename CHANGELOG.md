@@ -5,6 +5,7 @@
 ### Fixed
 
 - Copy buttons work on servers opened over plain HTTP
+- The devices refresh button has a screen reader label
 
 ## 1.3.0
 

@@ -20,6 +20,19 @@ beforeEach(() => {
 });
 
 describe("TailscaleDevicesPanel", () => {
+  it("refreshes devices using a named button", async () => {
+    const user = userEvent.setup();
+    getTailscaleDevicesMock.mockResolvedValue({ devices: [], hasApiKey: true });
+    render(<TailscaleDevicesPanel onConnect={vi.fn()} />);
+
+    await screen.findByText("hosts.tailscaleNoDevices");
+    await user.click(
+      screen.getByRole("button", { name: "tailscale.refreshDevices" }),
+    );
+
+    expect(getTailscaleDevicesMock).toHaveBeenCalledTimes(2);
+  });
+
   it("shows the no-api-key message when hasApiKey is false", async () => {
     getTailscaleDevicesMock.mockResolvedValue({
       devices: [],
