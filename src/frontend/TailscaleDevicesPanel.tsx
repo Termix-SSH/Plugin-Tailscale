@@ -5,7 +5,12 @@ import {
   type HostDraft,
 } from "@termix-ssh/plugin-sdk/frontend";
 import { Copy, Plus, RefreshCw, Terminal } from "lucide-react";
-import { Button, LoadingState, TOOLBAR_FIT } from "@termix-ssh/plugin-sdk/ui";
+import {
+  Button,
+  LoadingState,
+  TOOLBAR_FIT,
+  copyToClipboard,
+} from "@termix-ssh/plugin-sdk/ui";
 import { Input, PanelSearch } from "@termix-ssh/plugin-sdk/ui";
 import type { PluginHostRecord as Host } from "@termix-ssh/plugin-sdk/frontend";
 import { getTailscaleDevices } from "./tailscale-api";
@@ -66,10 +71,11 @@ export function TailscaleDevicesPanel({
   }
 
   function copyIp(ip: string) {
-    navigator.clipboard
-      ?.writeText(ip)
-      .then(() => toast.success(t("hosts.tailscaleIpCopied")))
-      .catch(() => toast.error(t("hosts.tailscaleIpCopyFailed")));
+    void copyToClipboard(ip).then((ok) =>
+      ok
+        ? toast.success(t("hosts.tailscaleIpCopied"))
+        : toast.error(t("hosts.tailscaleIpCopyFailed")),
+    );
   }
 
   function addHost(device: TailscaleDevice) {
